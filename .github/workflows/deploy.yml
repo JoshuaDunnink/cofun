@@ -29,6 +29,11 @@ jobs:
       - name: Check site
         run: npm run check && npm test
 
+      - name: Build test site for its subfolder
+        run: npm run build
+        env:
+          DEPLOY_BASE: /__development/
+
       - name: Deploy to Strato via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -36,5 +41,5 @@ jobs:
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
           local-dir: ./dist/
-          server-dir: /cofun/cofun/__development/
+          server-dir: /cofun/__development/
           dangerous-clean-slate: false

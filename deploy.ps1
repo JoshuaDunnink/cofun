@@ -1,9 +1,7 @@
 param(
   [switch]$SetupCredentials,
-  [switch]$Build,
-  [switch]$SkipBuild,
   [string]$FtpHost = $env:FTP_HOST,
-  [string]$RemoteDir = $env:FTP_REMOTE_DIR,
+  [string]$RemoteDir = $env:FTP_DEVELOPMENT_DIR,
   [string]$CredentialPath = (Join-Path $env:LOCALAPPDATA 'CoFun\deploy-ftp.cred.xml')
 )
 
@@ -34,7 +32,7 @@ function Load-EnvFile {
       $value = $value.Substring(1, $value.Length - 2)
     }
 
-    if ($key -in @('FTP_HOST', 'FTP_REMOTE_DIR')) {
+    if ($key -in @('FTP_HOST', 'FTP_DEVELOPMENT_DIR')) {
       [System.Environment]::SetEnvironmentVariable($key, $value)
     }
   }
@@ -73,7 +71,7 @@ if (-not $FtpHost) {
 }
 
 if (-not $RemoteDir) {
-  $RemoteDir = $env:FTP_REMOTE_DIR
+  $RemoteDir = $env:FTP_DEVELOPMENT_DIR
 }
 
 if ($SetupCredentials) {
@@ -85,39 +83,22 @@ if (-not $FtpHost) {
   throw 'FTP_HOST is required. Set it in .env or pass it as an environment variable.'
 }
 
-$remoteTarget = if ($RemoteDir) { $RemoteDir } else { '/cofun/cofun/__development/' }
+$remoteTarget = if ($RemoteDir) { $RemoteDir } else { '/cofun/__development/' }
 $credential = Get-DeployCredential -Path $CredentialPath
 $username = $credential.UserName
 $password = $credential.GetNetworkCredential().Password
 
-if ($Build -and $SkipBuild) {
-  throw 'Use either -Build or -SkipBuild, not both.'
+# The test site lives in a subfolder of the web root /cofun/, so it needs its own build.
+if ($remoteTarget -notmatch '^/cofun/(.+?)/?$') {
+  throw "The test folder must be inside /cofun/. Use promote.ps1 for the live site."
 }
-
-$distIndexPath = 'dist\index.html'
-
-if ($Build) {
-  Write-Host '==> Building site...'
-  & npm run build
-  if ($LASTEXITCODE -ne 0) {
-    exit $LASTEXITCODE
-  }
-}
-elseif ($SkipBuild) {
-  Write-Host '==> Skipping build; deploying existing dist output.'
-  if (-not (Test-Path $distIndexPath)) {
-    throw 'dist\index.html not found. Run npm run build first (or run deploy without -SkipBuild).'
-  }
-}
-elseif (Test-Path $distIndexPath) {
-  Write-Host '==> Using existing dist output (matches what preview serves).'
-}
-else {
-  Write-Host '==> dist output not found; building site...'
-  & npm run build
-  if ($LASTEXITCODE -ne 0) {
-    exit $LASTEXITCODE
-  }
+$env:DEPLOY_BASE = "/$($Matches[1])/"
+Write-Host "==> Building test site for $env:DEPLOY_BASE"
+& npm run build
+$buildExitCode = $LASTEXITCODE
+$env:DEPLOY_BASE = ''
+if ($buildExitCode -ne 0) {
+  exit $buildExitCode
 }
 
 $winscpExecutable = $null

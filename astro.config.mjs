@@ -1,10 +1,10 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// promote.sh / promote.ps1 rewrite the `site` and `base` lines: keep the single quotes.
+// The deploy scripts set DEPLOY_BASE to build the test site for a subfolder. Production uses '/'.
 export default defineConfig({
   site: 'https://cofun.nl/',
-  base: '/',
+  base: process.env.DEPLOY_BASE || '/',
   output: 'static',
   // Apache redirects /pagina to /pagina/. Links, canonicals and sitemap use the final URL.
   trailingSlash: 'always',

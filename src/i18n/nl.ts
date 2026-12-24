@@ -25,6 +25,8 @@ export const nl = {
     text: 'Lespakket voor het basisonderwijs dat cognitieve en executieve functies versterkt met spel.',
     pages: 'Pagina’s',
     learn: 'Meer lezen',
+    partners: 'Samen met',
+    newTab: 'opent in een nieuw venster',
     contact: 'Contact',
     rights: 'Alle rechten voorbehouden.',
   },
@@ -382,7 +384,8 @@ export const nl = {
     },
     team: {
       title: 'De mensen achter CoFun',
-      text: 'CoFun is ontwikkeld door onderwijskundigen, orthopedagogen en spelexperts, onder wie Tifene en Claudia.',
+      portraitOf: 'Portret van',
+      text: 'CoFun is ontwikkeld door onderwijskundigen, orthopedagogen en spelexperts, onder wie Tifène en Claudia.',
       roles: [
         {
           title: 'Onderwijskundigen',

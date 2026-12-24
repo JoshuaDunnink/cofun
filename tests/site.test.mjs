@@ -133,3 +133,16 @@ test('404 stays out of the index', () => {
     /<meta name="robots" content="noindex"/,
   );
 });
+
+test('footer links to the partner organisations on every page', () => {
+  for (const { file, html } of pages) {
+    const footer = one(html, /<footer([\s\S]*?)<\/footer>/);
+    for (const url of [
+      'https://dynamic-iq.nl/',
+      'https://deinteractie.nl/',
+      'https://talent2empower.nl/',
+    ]) {
+      assert.ok(footer.includes(`href="${url}"`), `${file}: ${url}`);
+    }
+  }
+});

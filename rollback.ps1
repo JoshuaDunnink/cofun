@@ -10,7 +10,6 @@ $ErrorActionPreference = 'Stop'
 
 # Backup metadata
 $backupMetadataFile = Join-Path $BackupDir 'backups.json'
-$astroConfigFile = 'astro.config.mjs'
 
 function Load-EnvFile {
   param([string]$Path)
@@ -53,24 +52,6 @@ function Get-DeployCredential {
   throw "Secure FTP credential file not found at $Path. Run .\deploy.ps1 -SetupCredentials first."
 }
 
-function Update-AstroConfig {
-  param(
-    [string]$ConfigPath,
-    [string]$SiteUrl,
-    [string]$BaseUrl
-  )
-  
-  $config = Get-Content -Path $ConfigPath -Raw
-  
-  # Update site URL
-  $config = $config -replace "site:\s*['\`"]https://cofun\.nl[^'\`"]*['\`"]", "site: '$SiteUrl'"
-  
-  # Update base path
-  $config = $config -replace "base:\s*['\`"][^'\`"]*['\`"]", "base: '$BaseUrl'"
-  
-  Set-Content -Path $ConfigPath -Value $config -NoNewline
-}
-
 function List-Backups {
   param([string]$MetadataPath)
   
@@ -101,9 +82,7 @@ if (-not $FtpHost) {
   throw 'FTP_HOST is required. Set it in .env or pass it as an environment variable.'
 }
 
-$productionTarget = if ($ProductionDir) { $ProductionDir } else { '/cofun/cofun/' }
-$developmentSiteUrl = 'https://cofun.nl/cofun/__development/'
-$developmentBase = '/cofun/__development/'
+$productionTarget = if ($ProductionDir) { $ProductionDir } else { '/cofun/' }
 
 # If no BackupId provided, list available backups
 if (-not $BackupId) {
@@ -137,7 +116,7 @@ $backups = List-Backups -MetadataPath $backupMetadataFile
 $selectedBackup = $backups | Where-Object { $_.timestamp -eq $BackupId } | Select-Object -First 1
 
 if (-not $selectedBackup) {
-  Write-Host "✗ Backup not found: $BackupId" -ForegroundColor Red
+  Write-Host "Backup not found: $BackupId" -ForegroundColor Red
   Write-Host ""
   Write-Host "Available backups:"
   $backups | ForEach-Object {
@@ -146,8 +125,8 @@ if (-not $selectedBackup) {
   exit 1
 }
 
-if (-not (Test-Path $selectedBackup.backup_path)) {
-  Write-Host "✗ Backup files not found: $($selectedBackup.backup_path)" -ForegroundColor Red
+if (-not (Test-Path (Join-Path $selectedBackup.backup_path 'index.html'))) {
+  Write-Host "Backup files not found: $($selectedBackup.backup_path)" -ForegroundColor Red
   exit 1
 }
 
@@ -214,18 +193,7 @@ try {
     exit 0
   }
 
-  # Step 1: Restore Astro config to development settings
-  Write-Host ""
-  Write-Host "==> Step 1/2: Restoring Astro configuration to development settings..."
-  
-  if (Test-Path $astroConfigFile) {
-    Update-AstroConfig -ConfigPath $astroConfigFile -SiteUrl $developmentSiteUrl -BaseUrl $developmentBase
-    Write-Host "    ✓ Updated site URL to: $developmentSiteUrl"
-    Write-Host "    ✓ Updated base path to: $developmentBase"
-  }
-
-  # Step 2: Restore backup files
-  Write-Host "==> Step 2/2: Restoring backup files to production..."
+  Write-Host "==> Restoring backup files to production..."
   
   $normalizedProductionTarget = $productionTarget.Trim()
   if (-not $normalizedProductionTarget.StartsWith('/')) {
@@ -251,22 +219,22 @@ try {
   $scriptLines += $mkdirCommands
   $scriptLines += @(
     'option batch abort'
-    "synchronize remote -delete `"$($selectedBackup.backup_path)`" `"$normalizedProductionTarget`""
+    "synchronize remote -delete -filemask=`"|__development/`" `"$($selectedBackup.backup_path)`" `"$normalizedProductionTarget`""
     'exit'
   )
   
   $scriptLines | Set-Content -Path $tempScript -Encoding ASCII
   
   & $winscpExecutable '/ini=nul' "/script=$tempScript"
-  if ($LASTEXITCODE -ne 0) {
+  $exitCode = $LASTEXITCODE
+  Remove-Item -Path $tempScript -ErrorAction SilentlyContinue
+  if ($exitCode -ne 0) {
     throw "Failed to restore backup files"
   }
-  
-  Remove-Item -Path $tempScript -ErrorAction SilentlyContinue
 
   Write-Host ""
   Write-Host "=========================================="
-  Write-Host "✓ Rollback Complete!"
+  Write-Host "Rollback Complete!"
   Write-Host "=========================================="
   Write-Host ""
   Write-Host "Your site has been restored to the previous version."
@@ -274,7 +242,7 @@ try {
 }
 catch {
   Write-Host ""
-  Write-Host "✗ Rollback failed: $_" -ForegroundColor Red
+  Write-Host "Rollback failed: $_" -ForegroundColor Red
   Write-Host ""
   exit 1
 }

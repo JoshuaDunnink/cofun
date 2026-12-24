@@ -1,4 +1,4 @@
-.PHONY: dev build preview deploy clean install
+.PHONY: dev build preview deploy promote clean install format lint
 
 ## Install all dependencies
 install:
@@ -16,7 +16,7 @@ build:
 preview:
 	npm run preview
 
-## Deploy to Strato via FTP (requires .env)
+## Upload a test site to Strato (requires .env)
 deploy:
 	./deploy.sh
 
@@ -32,5 +32,6 @@ format:
 lint:
 	npm run lint
 
-## Full production pipeline: build + deploy
-release: build deploy
+## Back up the live site and publish the new version
+promote:
+	./promote.sh

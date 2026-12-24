@@ -17,6 +17,8 @@ const abs = (path: string) => new URL(path, origin).href;
 const meta = page ? t.meta[page] : t.meta.notFound;
 const title = `${meta.title} | ${site.name}`;
 const ogImage = abs(`${import.meta.env.BASE_URL}og/cofun-${locale}.jpg`);
+// Only the production site belongs in search results, not a test deployment in a subfolder.
+const isTestSite = import.meta.env.BASE_URL !== '/';
 const url = page && abs(pagePath(locale, page));
 ---
 
@@ -28,7 +30,10 @@ const url = page && abs(pagePath(locale, page));
     <link rel="alternate" hreflang="nl" href={abs(pagePath('nl', page))} />
     <link rel="alternate" hreflang="en" href={abs(pagePath('en', page))} />
     <link rel="alternate" hreflang="x-default" href={abs(pagePath('nl', page))} />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta
+      name="robots"
+      content={isTestSite ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+    />
     <meta property="og:url" content={url} />
     <script
       type="application/ld+json"

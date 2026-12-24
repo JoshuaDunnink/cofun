@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/images/logo.png';
 import { getContent, navOrder, pagePath, type Locale } from '../i18n';
-import { site } from '../lib/site';
+import { partners, site } from '../lib/site';
 
 interface Props {
   locale: Locale;
@@ -40,6 +40,19 @@ const year = new Date().getFullYear();
             </li>
           </ul>
         </div>
+      </nav>
+      <nav aria-labelledby="footer-partners">
+        <h2 id="footer-partners">{t.footer.partners}</h2>
+        <ul role="list">
+          {partners.map(({ name, url }) => (
+            <li>
+              <a href={url} target="_blank" rel="noopener">
+                <span translate="no">{name}</span>
+                <span class="visually-hidden"> ({t.footer.newTab})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </nav>
       <div>
         <h2>{t.footer.contact}</h2>
@@ -94,8 +107,8 @@ const year = new Date().getFullYear();
   }
   @media (min-width: 56rem) {
     .footer__grid {
-      grid-template-columns: 1.3fr 1.6fr auto;
-      gap: 4rem;
+      grid-template-columns: 1.3fr 1.5fr auto auto;
+      gap: clamp(2rem, 4vw, 4rem);
     }
   }
 </style>

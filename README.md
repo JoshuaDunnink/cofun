@@ -40,9 +40,8 @@ De site is beschikbaar op `http://localhost:4321`.
 | `npm run dev`     | Start de lokale ontwikkelserver  |
 | `npm run build`   | Bouw de site voor productie      |
 | `npm run preview` | Preview de productiebuild lokaal |
-| `npm run deploy:preview` | Forceer deploy van bestaande `dist/` build (zonder bouwen) |
 | `npm run deploy:setup` | Sla FTP-credentials versleuteld op in je Windows-profiel |
-| `npm run deploy`  | Deploy via PowerShell + WinSCP   |
+| `npm run deploy`  | Zet een testversie online (PowerShell + WinSCP) |
 | `npm run deploy:cmd` | Deploy via CMD wrapper          |
 | `npm run format`  | Format code met Prettier         |
 | `npm run lint`    | Controleer formatting            |
@@ -55,8 +54,8 @@ Je kunt ook `make` gebruiken:
 make dev        # Ontwikkelserver
 make build      # Productie-build
 make preview    # Preview
-make deploy     # Deploy naar Strato
-make release    # Build + deploy
+make deploy     # Testversie naar Strato
+make promote    # Back-up maken en live zetten
 make clean      # Verwijder build-output
 ```
 
@@ -83,7 +82,9 @@ cofun/
 ├── package.json
 ├── tsconfig.json
 ├── Makefile
-└── deploy.sh             # Handmatig FTP deploy script
+├── deploy.sh / .ps1      # Testversie online zetten
+├── promote.sh / .ps1     # Back-up maken en live zetten
+└── rollback.sh / .ps1    # Back-up terugzetten
 ```
 
 ---
@@ -96,7 +97,14 @@ npm run build
 
 De output verschijnt in `dist/`. Dit is de map die naar Strato wordt geüpload.
 
-De site wordt gebouwd voor één vaste deploymentlocatie: `/cofun/__development/`.
+De webroot van cofun.nl is de map `/cofun/` op de server.
+
+| Script     | Map op de server         | Adres                             |
+| ---------- | ------------------------ | --------------------------------- |
+| `deploy`   | `/cofun/__development/`  | https://cofun.nl/__development/   |
+| `promote`  | `/cofun/`                | https://cofun.nl/                 |
+
+De testversie wordt gebouwd met `DEPLOY_BASE=/__development/` en staat op `noindex`. Zie [PROMOTION_GUIDE.md](PROMOTION_GUIDE.md) voor live zetten en terugzetten.
 
 ---
 
@@ -118,8 +126,8 @@ De workflow:
 
 1. Checkout code
 2. Installeert dependencies
-3. Bouwt de site
-4. Uploadt `dist/` naar `/cofun/cofun/__development/` op Strato
+3. Bouwt en test de site
+4. Uploadt een testversie naar `/cofun/__development/` op Strato
 
 ### Handmatig op Windows (aanbevolen)
 
@@ -137,19 +145,13 @@ npm run deploy:setup
 
 3. Vul alleen de niet-gevoelige instellingen in `.env` in, bijvoorbeeld `FTP_HOST`.
 
-4. Deploy de site naar `/cofun/cofun/__development/`:
+4. Zet een testversie in `/cofun/__development/`:
 
 ```powershell
 npm run deploy
 ```
 
-`npm run deploy` gebruikt standaard de bestaande `dist/` output (dus exact wat je met `npm run preview` ziet). Alleen als `dist/` ontbreekt, wordt automatisch eerst gebouwd.
-
-Als je exact dezelfde build wilt deployen als je met `npm run preview` bekijkt, gebruik:
-
-```powershell
-npm run deploy:preview
-```
+`npm run deploy` bouwt de site altijd opnieuw voor de testmap. Bekijk een build lokaal met `npm run build` en `npm run preview`.
 
 Of vanuit Command Prompt:
 
@@ -163,7 +165,8 @@ De credentials worden opgeslagen als een versleuteld CLIXML-bestand onder je Win
 
 ```bash
 cp .env.example .env
-# Vul alleen de host in .env; credentials worden op Windows veilig opgeslagen
+# Vul FTP_HOST in, en eventueel FTP_USER en FTP_PASS. Vereist: lftp en jq
+# Staat je .env ergens anders? ENV_FILE=/pad/naar/.env ./deploy.sh
 ./deploy.sh
 ```
 
@@ -171,7 +174,7 @@ cp .env.example .env
 
 1. Open FileZilla
 2. Verbind met je Strato FTP-server
-3. Upload de inhoud van `dist/` naar `/cofun/cofun/__development/`
+3. Maak eerst een back-up van `/cofun/` en upload dan de inhoud van `dist/` naar `/cofun/`
 
 ---
 
@@ -186,12 +189,12 @@ cp .env.example .env
 | Variabele        | Beschrijving                    |
 | ---------------- | ------------------------------- |
 | `FTP_HOST`       | Strato FTP-hostnaam             |
-| `FTP_REMOTE_DIR` | Webroot (standaard: `/cofun/cofun/__development/`) |
-| `SITE_URL`       | Publieke URL van de site        |
+| `FTP_DEVELOPMENT_DIR` | Testmap (standaard: `/cofun/__development/`) |
+| `FTP_PRODUCTION_DIR` | Webroot (standaard: `/cofun/`) |
 
 **Let op:** `.env` staat in `.gitignore` en wordt nooit gecommit.
 
-De gebruikersnaam en het wachtwoord worden voor Windows-deploys opgeslagen in een versleuteld bestand in je eigen profielmap, niet in `.env` en niet in de repository.
+De Windows-scripts bewaren gebruikersnaam en wachtwoord in een versleuteld bestand in je profielmap. De scripts voor Mac en Linux lezen ze uit `.env` (`FTP_USER`, `FTP_PASS`) of vragen erom.
 
 ---
 

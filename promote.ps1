@@ -9,7 +9,6 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $backupMetadataFile = Join-Path $BackupDir 'backups.json'
-$astroConfigFile = 'astro.config.mjs'
 
 function Load-EnvFile {
   param([string]$Path)
@@ -38,14 +37,6 @@ function Get-DeployCredential {
   throw "Secure FTP credential file not found at $Path. Run .\deploy.ps1 -SetupCredentials first."
 }
 
-function Update-AstroConfig {
-  param([string]$ConfigPath, [string]$SiteUrl, [string]$BaseUrl)
-  $config = Get-Content -Path $ConfigPath -Raw
-  $config = $config -replace "site:\s*['\`"][^'\`"]*['\`"]", "site: '$SiteUrl'"
-  $config = $config -replace "base:\s*['\`"][^'\`"]*['\`"]", "base: '$BaseUrl'"
-  Set-Content -Path $ConfigPath -Value $config -NoNewline
-}
-
 function Backup-ProductionFiles {
   param([string]$BackupPath, [string]$FtpHost, [string]$Username, [string]$Password, [string]$SourceDir, [object]$WinscpExecutable)
   Write-Host "==> Creating backup of current production..."
@@ -60,13 +51,14 @@ function Backup-ProductionFiles {
     "open sftp://$Username`:$Password@$FtpHost/ -hostkey=*"
     'option batch continue'
     'option batch abort'
-    "synchronize local -delete `"$BackupPath`" `"$normalizedSource`""
+    "synchronize local -filemask=`"|__development/`" `"$BackupPath`" `"$normalizedSource`""
     'exit'
   )
   $scriptLines | Set-Content -Path $tempScript -Encoding ASCII
   & $WinscpExecutable '/ini=nul' "/script=$tempScript" 2>&1 | Out-Null
+  $exitCode = $LASTEXITCODE
   Remove-Item -Path $tempScript -ErrorAction SilentlyContinue
-  return (Get-Item -Path $BackupPath -ErrorAction SilentlyContinue) -ne $null
+  return ($exitCode -eq 0) -and (Test-Path (Join-Path $BackupPath 'index.html'))
 }
 
 function Save-BackupMetadata {
@@ -94,12 +86,8 @@ if (-not $DevelopmentDir) { $DevelopmentDir = $env:FTP_DEVELOPMENT_DIR }
 if (-not $ProductionDir) { $ProductionDir = $env:FTP_PRODUCTION_DIR }
 if (-not $FtpHost) { throw 'FTP_HOST is required. Set it in .env or pass it as an environment variable.' }
 
-$developmentTarget = if ($DevelopmentDir) { $DevelopmentDir } else { '/cofun/cofun/__development/' }
-$productionTarget = if ($ProductionDir) { $ProductionDir } else { '/cofun/cofun/' }
-$developmentSiteUrl = 'https://cofun.nl/cofun/__development/'
-$developmentBase = '/cofun/__development/'
-$productionSiteUrl = 'https://cofun.nl/'
-$productionBase = '/'
+$developmentTarget = if ($DevelopmentDir) { $DevelopmentDir } else { '/cofun/__development/' }
+$productionTarget = if ($ProductionDir) { $ProductionDir } else { '/cofun/' }
 
 $credential = Get-DeployCredential -Path $CredentialPath
 $username = $credential.UserName
@@ -140,11 +128,8 @@ if (-not $winscpExecutable) {
   throw 'WinSCP was not found. Install WinSCP first (for example: winget install WinSCP.WinSCP).'
 }
 
-$tempLocalDir = Join-Path $env:TEMP "cofun-promote-$(Get-Random)"
 $backupTimestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $backupPath = Join-Path $BackupDir "production-$backupTimestamp"
-
-$originalConfig = $null
 
 try {
   Write-Host "=========================================="
@@ -156,34 +141,32 @@ try {
   Write-Host "Backup:      $backupPath"
   Write-Host ""
 
-  Write-Host "==> Step 1/5: Backing up current production..."
+  Write-Host "==> Step 1/4: Building and testing the site..."
+  $env:DEPLOY_BASE = ''
+  & npm run build
+  if ($LASTEXITCODE -ne 0) { throw 'Build failed. Nothing was changed on the server.' }
+  & npm test
+  if ($LASTEXITCODE -ne 0) { throw 'Tests failed. Nothing was changed on the server.' }
+
+  Write-Host "==> Step 2/4: Backing up current production..."
   $backupSuccess = Backup-ProductionFiles -BackupPath $backupPath -FtpHost $FtpHost -Username $username -Password $password -SourceDir $productionTarget -WinscpExecutable $winscpExecutable
   
   if (-not $backupSuccess) {
-    Write-Host "Warning: Backup may not have completed successfully. Continuing anyway..."
+    throw 'Backup failed. Nothing was changed on the server.'
   }
   
-  Write-Host "==> Step 2/5: Updating Astro configuration..."
+  $promotionDate = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+  $metadata = @{
+    timestamp = $backupTimestamp
+    backup_path = $backupPath
+    promotion_date = $promotionDate
+    development_dir = $developmentTarget
+    production_dir = $productionTarget
+  }
   
-  if (Test-Path $astroConfigFile) {
-    $originalConfig = Get-Content -Path $astroConfigFile -Raw
-    Update-AstroConfig -ConfigPath $astroConfigFile -SiteUrl $productionSiteUrl -BaseUrl $productionBase
-    Write-Host "    * Updated site URL to: $productionSiteUrl"
-    Write-Host "    * Updated base path to: $productionBase"
-  }
-  else {
-    throw "Astro config file not found: $astroConfigFile"
-  }
-
-  Write-Host "==> Step 3/5: Rebuilding site for production..."
-  & npm run build
-  if ($LASTEXITCODE -ne 0) {
-    throw "Build failed. Aborting promotion."
-  }
-
-  Write-Host "==> Step 4/5: Uploading files to production..."
+  Save-BackupMetadata -MetadataPath $backupMetadataFile -Metadata $metadata
   
-  New-Item -ItemType Directory -Path $tempLocalDir -Force | Out-Null
+  Write-Host "==> Step 3/4: Uploading files to production..."
   
   $normalizedProductionTarget = $productionTarget.Trim()
   if (-not $normalizedProductionTarget.StartsWith('/')) {
@@ -209,20 +192,20 @@ try {
   $scriptLines += $mkdirCommands
   $scriptLines += @(
     'option batch abort'
-    "synchronize remote -delete `"dist`" `"$normalizedProductionTarget`""
+    "synchronize remote `"dist`" `"$normalizedProductionTarget`""
     'exit'
   )
   
   $scriptLines | Set-Content -Path $tempScript -Encoding ASCII
   
   & $winscpExecutable '/ini=nul' "/script=$tempScript"
-  if ($LASTEXITCODE -ne 0) {
+  $exitCode = $LASTEXITCODE
+  Remove-Item -Path $tempScript -ErrorAction SilentlyContinue
+  if ($exitCode -ne 0) {
     throw "Failed to upload production files"
   }
-  
-  Remove-Item -Path $tempScript -ErrorAction SilentlyContinue
 
-  Write-Host "==> Step 5/5: Cleaning up development directory..."
+  Write-Host "==> Step 4/4: Cleaning up development directory..."
   
   $normalizedDevelopmentTarget = $developmentTarget.Trim()
   if (-not $normalizedDevelopmentTarget.StartsWith('/')) {
@@ -253,17 +236,6 @@ try {
   Write-Host "   Then refresh the page: Ctrl+F5 (hard refresh)"
   Write-Host ""
 
-  $promotionDate = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-  $metadata = @{
-    timestamp = $backupTimestamp
-    backup_path = $backupPath
-    promotion_date = $promotionDate
-    development_dir = $developmentTarget
-    production_dir = $productionTarget
-  }
-  
-  Save-BackupMetadata -MetadataPath $backupMetadataFile -Metadata $metadata
-  
   Write-Host ""
   Write-Host "=========================================="
   Write-Host "  * Promotion Complete!"
@@ -280,16 +252,5 @@ catch {
   Write-Host ""
   Write-Host "  * Promotion failed: $_" -ForegroundColor Red
   Write-Host ""
-  Write-Host "Attempting to restore Astro config..."
-  if ((Test-Path $astroConfigFile) -and ($null -ne $originalConfig)) {
-    Update-AstroConfig -ConfigPath $astroConfigFile -SiteUrl $developmentSiteUrl -BaseUrl $developmentBase
-    Write-Host "  * Astro config restored to development settings"
-  }
-  
   exit 1
-}
-finally {
-  if (Test-Path $tempLocalDir) {
-    Remove-Item -Path $tempLocalDir -Recurse -Force -ErrorAction SilentlyContinue
-  }
 }

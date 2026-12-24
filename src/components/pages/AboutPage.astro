@@ -3,6 +3,8 @@ import { Picture } from 'astro:assets';
 import PageHero from '../PageHero.astro';
 import CtaPanel from '../CtaPanel.astro';
 import hand from '../../assets/images/puzzel-groen.png';
+import tifene from '../../assets/images/team-tifene.webp';
+import claudia from '../../assets/images/team-claudia.webp';
 import { getContent, pagePath, type Locale } from '../../i18n';
 
 interface Props {
@@ -11,6 +13,10 @@ interface Props {
 const { locale } = Astro.props;
 const t = getContent(locale);
 const a = t.about;
+const people = [
+  { name: 'Tifène van Zanten-Dunnink', photo: tifene },
+  { name: 'Claudia Benmesahel-Kruidbos', photo: claudia },
+];
 ---
 
 <PageHero title={a.title} lead={a.lead} />
@@ -48,6 +54,21 @@ const a = t.about;
       <h2 id="team-title">{a.team.title}</h2>
       <p class="lead">{a.team.text}</p>
     </div>
+    <ul class="people" role="list">
+      {people.map(({ name, photo }) => (
+        <li>
+          <Picture
+            src={photo}
+            alt={`${a.team.portraitOf} ${name}`}
+            widths={[320, 480, 640]}
+            sizes="(min-width: 60rem) 18rem, 45vw"
+            formats={['avif']}
+            fallbackFormat="webp"
+          />
+          <h3 translate="no">{name}</h3>
+        </li>
+      ))}
+    </ul>
     <dl>
       {a.team.roles.map((role) => (
         <div>
@@ -116,6 +137,21 @@ const a = t.about;
     gap: 1rem;
     align-content: start;
   }
+  .people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+  .people :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-panel);
+  }
+  .people h3 {
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
   dl {
     display: grid;
     gap: 1.75rem 3rem;
@@ -141,11 +177,13 @@ const a = t.about;
       gap: 6rem;
     }
     .team {
-      grid-template-columns: 1fr 1.3fr;
-      gap: 5rem;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 4rem 5rem;
     }
     dl {
-      grid-template-columns: 1fr 1fr;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.5rem;
     }
     .values {
       grid-template-columns: 1.3fr 1fr 1fr;

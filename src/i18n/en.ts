@@ -26,6 +26,8 @@ export const en: Content = {
     text: 'A primary school curriculum that strengthens cognitive and executive functions through play.',
     pages: 'Pages',
     learn: 'Read more',
+    partners: 'Together with',
+    newTab: 'opens in a new window',
     contact: 'Contact',
     rights: 'All rights reserved.',
   },
@@ -382,7 +384,8 @@ export const en: Content = {
     },
     team: {
       title: 'The people behind CoFun',
-      text: 'CoFun was developed by educationalists, special-needs educators and play experts, including Tifene and Claudia.',
+      portraitOf: 'Portrait of',
+      text: 'CoFun was developed by educationalists, special-needs educators and play experts, including Tifène and Claudia.',
       roles: [
         {
           title: 'Educationalists',
