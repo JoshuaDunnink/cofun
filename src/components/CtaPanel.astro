@@ -1,0 +1,41 @@
+---
+import Button from './Button.astro';
+import { getContent, pagePath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getContent(locale);
+---
+
+<section class="section" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta reveal">
+      <h2 id="cta-title">{t.cta.title}</h2>
+      <p>{t.cta.text}</p>
+      <Button href={pagePath(locale, 'contact')} text={t.common.ctaContact} icon="arrow-right" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    padding: clamp(2rem, 1rem + 5vw, 5rem);
+    border-radius: var(--radius-panel);
+    background: var(--teal-800);
+    color: #fff;
+  }
+  .cta p {
+    max-width: 48ch;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--teal-100);
+  }
+  .cta :global(.button) {
+    margin-top: 0.75rem;
+  }
+</style>

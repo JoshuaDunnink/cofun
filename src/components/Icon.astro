@@ -1,0 +1,23 @@
+---
+/** Inlines a Phosphor icon at build time, so no icon font or runtime is shipped. */
+import { icons } from '@iconify-json/ph';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+const icon = icons.icons[name];
+if (!icon) throw new Error(`Unknown Phosphor icon: "${name}"`);
+const size = icons.width ?? 256;
+---
+
+<svg
+  class:list={['icon', className]}
+  viewBox={`0 0 ${size} ${size}`}
+  width="1em"
+  height="1em"
+  aria-hidden="true"
+  focusable="false"
+  set:html={icon.body}
+/>

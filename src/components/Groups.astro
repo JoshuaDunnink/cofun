@@ -1,0 +1,105 @@
+---
+import { Picture } from 'astro:assets';
+import green from '../assets/images/puzzel-groen.png';
+import yellow from '../assets/images/puzzel-geel.png';
+import pink from '../assets/images/puzzel-roze.png';
+import { getContent, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getContent(locale).groups;
+const art: Record<string, ImageMetadata> = { green, yellow, pink };
+---
+
+<section class="section" aria-labelledby="groups-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="groups-title">{t.title}</h2>
+      <p class="lead">{t.text}</p>
+    </div>
+    <ul class="groups" role="list">
+      {t.items.map((group) => (
+        <li id={group.id} class={`group group--${group.tone}`}>
+          <div class="group__text">
+            <h3>{group.title}</h3>
+            <p class="group__ages">{group.ages}</p>
+            <p>{group.text}</p>
+          </div>
+          <Picture
+            src={art[group.tone]}
+            alt=""
+            widths={[240, 400, 560]}
+            sizes="(min-width: 56rem) 14rem, 9rem"
+            formats={['avif']}
+            fallbackFormat="webp"
+            class="group__art"
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .groups {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .group {
+    display: grid;
+    grid-template-columns: 1fr 7.5rem;
+    gap: 1rem;
+    padding: 1.75rem 1.5rem 0;
+    border-radius: var(--radius-panel);
+    background: var(--tone);
+    overflow: hidden;
+  }
+  .group--green {
+    --tone: var(--green-soft);
+  }
+  .group--yellow {
+    --tone: var(--yellow-soft);
+  }
+  .group--pink {
+    --tone: var(--coral-soft);
+  }
+  .group__text {
+    padding-bottom: 1.75rem;
+  }
+  .group h3 {
+    font-size: var(--text-2xl);
+  }
+  .group__ages {
+    margin: 0.25rem 0 1rem;
+    font: 600 1.0625rem/1.4 var(--font-display);
+  }
+  /* The wrist is cut off in the artwork, so it always rises from the card edge. */
+  .group :global(picture) {
+    align-self: end;
+  }
+  @media (min-width: 56rem) {
+    .groups {
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+    }
+    .group {
+      grid-template-columns: 1fr;
+      padding: 2rem 2rem 0;
+    }
+    .group:nth-child(2) {
+      padding-top: 4rem;
+    }
+    .group:nth-child(3) {
+      padding-top: 6rem;
+    }
+    .group__text {
+      padding-bottom: 0.5rem;
+    }
+    .group :global(img) {
+      width: 13rem;
+      margin-left: auto;
+    }
+  }
+</style>

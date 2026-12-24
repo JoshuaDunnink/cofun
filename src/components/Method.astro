@@ -1,0 +1,82 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import photo from '../assets/images/spelpionnen.png';
+import { getContent, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getContent(locale).method;
+---
+
+<section class="section section--tint" aria-labelledby="method-title">
+  <div class="container method">
+    <Picture
+      src={photo}
+      alt={t.alt}
+      widths={[400, 640, 816]}
+      sizes="(min-width: 60rem) 32rem, 92vw"
+      formats={['avif']}
+      fallbackFormat="webp"
+      class="media"
+    />
+    <div>
+      <div class="section-head">
+        <h2 id="method-title">{t.title}</h2>
+        <p class="lead">{t.text}</p>
+      </div>
+      <ol role="list">
+        {t.steps.map((step) => (
+          <li>
+            <Icon name={step.icon} />
+            <div>
+              <h3>{step.title}</h3>
+              <p class="soft">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .method {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .method :global(.media) {
+    aspect-ratio: 4 / 3;
+  }
+  ol {
+    display: grid;
+    gap: 1.75rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+  }
+  li :global(.icon) {
+    font-size: 2.25rem;
+    color: var(--brand);
+  }
+  h3 {
+    margin-bottom: 0.25rem;
+  }
+  @media (min-width: 60rem) {
+    .method {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 5rem;
+    }
+    .method :global(picture),
+    .method :global(.media) {
+      height: 100%;
+    }
+    .method :global(.media) {
+      aspect-ratio: auto;
+    }
+  }
+</style>

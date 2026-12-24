@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <title>CoFun aanpak</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'CoFun Display';
+        src: url('assets/fonts/outfit-latin.woff2') format('woff2');
+        font-weight: 400 700;
+      }
+      @font-face {
+        font-family: 'CoFun Body';
+        src: url('assets/fonts/nunito-sans-latin.woff2') format('woff2');
+        font-weight: 400 700;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        margin: 0;
+        background: #effafa;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #effafa;
+        color: #0c3130;
+        font-family: 'CoFun Display';
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .in {
+        position: absolute;
+        inset: 0;
+      }
+      h2 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-weight: 650;
+        letter-spacing: -0.025em;
+        font-size: 104px;
+        line-height: 1.1;
+      }
+      .block {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        font-weight: 600;
+        font-size: 38px;
+        text-align: center;
+        color: #0c3130;
+        box-shadow: 0 18px 30px -18px rgba(12, 49, 48, 0.45);
+      }
+      .dark {
+        background: #0e4e4d;
+        color: #fff;
+        font-size: 46px;
+      }
+      .ground {
+        position: absolute;
+        left: 360px;
+        right: 360px;
+        height: 8px;
+        border-radius: 4px;
+        background: #bbe7e6;
+      }
+      .word {
+        position: absolute;
+        left: 640px;
+        font-weight: 650;
+        font-size: 132px;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      .brand {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="26"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="clip" id="s1" data-start="0" data-duration="4" data-track-index="1">
+        <div class="in" id="s1in">
+          <h2 id="h1" style="top: 200px">Een leerling loopt vast.</h2>
+          <div class="ground" style="top: 820px"></div>
+          <div
+            class="block"
+            id="solo"
+            style="
+              left: 830px;
+              top: 560px;
+              width: 260px;
+              height: 260px;
+              background: #ee8f8f;
+              border-radius: 36px;
+            "
+          ></div>
+        </div>
+      </div>
+      <div class="clip" id="s2" data-start="4" data-duration="4" data-track-index="1">
+        <div class="in" id="s2in">
+          <h2 id="h2" style="top: 170px">Oefenen we dan meteen<br />plannen en starten?</h2>
+          <div class="ground" style="top: 880px"></div>
+          <div
+            class="block dark"
+            id="float"
+            style="left: 480px; top: 570px; width: 960px; height: 130px; font-size: 54px"
+          >
+            Executieve functies
+          </div>
+        </div>
+      </div>
+      <div class="clip" id="s3" data-start="8" data-duration="9.4" data-track-index="1">
+        <div class="in" id="s3in">
+          <h2 id="h3" style="top: 120px; font-size: 88px">CoFun begint bij de bouwstenen.</h2>
+          <div class="ground" style="top: 950px"></div>
+          <div
+            class="block"
+            id="b0"
+            style="left: 750px; top: 834px; width: 420px; height: 112px; background: #f4c542"
+          >
+            Waarnemen
+          </div>
+          <div
+            class="block"
+            id="b1"
+            style="left: 550px; top: 708px; width: 403px; height: 112px; background: #7bc47f"
+          >
+            Nauwkeurig zijn
+          </div>
+          <div
+            class="block"
+            id="b2"
+            style="left: 967px; top: 708px; width: 403px; height: 112px; background: #7bc47f"
+          >
+            Niet impulsief zijn
+          </div>
+          <div
+            class="block"
+            id="b3"
+            style="left: 470px; top: 582px; width: 483px; height: 112px; background: #7ec8e3"
+          >
+            Ruimtelijke relaties
+          </div>
+          <div
+            class="block"
+            id="b4"
+            style="left: 967px; top: 582px; width: 483px; height: 112px; background: #7ec8e3"
+          >
+            Gegevens verzamelen
+          </div>
+          <div
+            class="block"
+            id="b5"
+            style="left: 280px; top: 456px; width: 330px; height: 112px; background: #bbe7e6"
+          >
+            Vergelijken
+          </div>
+          <div
+            class="block"
+            id="b6"
+            style="left: 624px; top: 456px; width: 330px; height: 112px; background: #bbe7e6"
+          >
+            Relaties leggen
+          </div>
+          <div
+            class="block"
+            id="b7"
+            style="left: 967px; top: 456px; width: 330px; height: 112px; background: #bbe7e6"
+          >
+            Elimineren
+          </div>
+          <div
+            class="block"
+            id="b8"
+            style="left: 1310px; top: 456px; width: 330px; height: 112px; background: #bbe7e6"
+          >
+            Selecteren
+          </div>
+          <div
+            class="block dark"
+            id="btop"
+            style="left: 280px; top: 330px; width: 1360px; height: 112px"
+          >
+            Executieve functies
+          </div>
+        </div>
+      </div>
+      <div class="clip" id="s4" data-start="17.4" data-duration="4.4" data-track-index="1">
+        <div class="in" id="s4in">
+          <div
+            class="block"
+            id="w0b"
+            style="left: 440px; top: 210px; width: 140px; height: 140px; background: #f4c542"
+          ></div>
+          <div class="word" id="w0" style="top: 214px">Spelen.</div>
+          <div
+            class="block"
+            id="w1b"
+            style="left: 440px; top: 470px; width: 140px; height: 140px; background: #7bc47f"
+          ></div>
+          <div class="word" id="w1" style="top: 474px">Observeren.</div>
+          <div
+            class="block"
+            id="w2b"
+            style="left: 440px; top: 730px; width: 140px; height: 140px; background: #7ec8e3"
+          ></div>
+          <div class="word" id="w2" style="top: 734px">Reflecteren.</div>
+        </div>
+      </div>
+      <div class="clip" id="s5" data-start="21.8" data-duration="4.2" data-track-index="1">
+        <div class="in" id="s5in">
+          <div
+            class="brand"
+            id="e1"
+            style="
+              top: 340px;
+              font-size: 230px;
+              font-weight: 650;
+              letter-spacing: -0.04em;
+              line-height: 1;
+              color: #116968;
+            "
+          >
+            CoFun
+          </div>
+          <div class="brand" id="e2" style="top: 610px; font-size: 72px; font-weight: 500">
+            Spelend beter leren
+          </div>
+          <div
+            class="brand"
+            id="e3"
+            style="top: 900px; font-size: 32px; font-family: 'CoFun Body'; color: #40605f"
+          >
+            Gebaseerd op de omgekeerde piramide van Emiel van Doorn (StiBCO)
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const rise = (s, t) =>
+        tl.fromTo(
+          s,
+          { opacity: 0, y: 36 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+          t,
+        );
+      const out = (s, t) => tl.to(s, { opacity: 0, duration: 0.3, ease: 'power1.in' }, t);
+      const land = (s, t) => {
+        tl.fromTo(
+          s,
+          { opacity: 0, y: -240 },
+          { opacity: 1, y: 0, duration: 0.62, ease: 'back.out(1.15)' },
+          t,
+        );
+      };
+      rise('#h1', 0.1);
+      land('#solo', 0.3);
+      tl.to(
+        '#solo',
+        { rotation: 9, transformOrigin: '100% 100%', duration: 0.5, ease: 'sine.inOut' },
+        1.4,
+      )
+        .to('#solo', { rotation: 2, duration: 0.4, ease: 'sine.inOut' }, 1.9)
+        .to('#solo', { rotation: 18, duration: 0.9, ease: 'sine.inOut' }, 2.3);
+      out('#s1in', 3.65);
+      rise('#h2', 4.05);
+      tl.fromTo(
+        '#float',
+        { opacity: 0, y: -60 },
+        { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
+        4.4,
+      )
+        .to('#float', { rotation: -3, y: 14, duration: 0.7, ease: 'sine.inOut' }, 5.1)
+        .to('#float', { rotation: 3, y: 0, duration: 0.8, ease: 'sine.inOut' }, 5.8)
+        .to('#float', { rotation: -5, y: 30, duration: 0.9, ease: 'sine.inOut' }, 6.6);
+      out('#s2in', 7.65);
+      rise('#h3', 8.05);
+      land('#b0', 9.0);
+      land('#b1', 10.15);
+      land('#b2', 10.31);
+      land('#b3', 11.3);
+      land('#b4', 11.46);
+      land('#b5', 12.45);
+      land('#b6', 12.61);
+      land('#b7', 12.77);
+      land('#b8', 12.93);
+      land('#btop', 14.3);
+
+      out('#s3in', 17.05);
+      [0, 1, 2].forEach((i) => {
+        land('#w' + i + 'b', 17.5 + i * 0.95);
+        rise('#w' + i, 17.6 + i * 0.95);
+      });
+      out('#s4in', 21.45);
+      rise('#e1', 21.9);
+      rise('#e2', 22.4);
+      rise('#e3', 23.0);
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

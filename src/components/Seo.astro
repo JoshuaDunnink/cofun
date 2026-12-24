@@ -1,0 +1,52 @@
+---
+import { getContent, pagePath, type Locale, type PageKey } from '../i18n';
+import { buildSchema } from '../lib/schema';
+import { site } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+  /** Omit for pages without a translated, indexable URL (404). */
+  page?: PageKey;
+}
+
+const { locale, page } = Astro.props;
+const t = getContent(locale);
+const origin = Astro.site ?? new URL('https://cofun.nl/');
+const abs = (path: string) => new URL(path, origin).href;
+
+const meta = page ? t.meta[page] : t.meta.notFound;
+const title = `${meta.title} | ${site.name}`;
+const ogImage = abs(`${import.meta.env.BASE_URL}og/cofun-${locale}.jpg`);
+const url = page && abs(pagePath(locale, page));
+---
+
+<title>{title}</title>
+<meta name="description" content={meta.description} />
+{page && url ? (
+  <>
+    <link rel="canonical" href={url} />
+    <link rel="alternate" hreflang="nl" href={abs(pagePath('nl', page))} />
+    <link rel="alternate" hreflang="en" href={abs(pagePath('en', page))} />
+    <link rel="alternate" hreflang="x-default" href={abs(pagePath('nl', page))} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:url" content={url} />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(buildSchema(locale, page, origin)).replace(/</g, '\\u003c')}
+    />
+  </>
+) : (
+  <meta name="robots" content="noindex" />
+)}
+<meta property="og:type" content={page === 'article' ? 'article' : 'website'} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={meta.description} />
+<meta property="og:locale" content={locale === 'nl' ? 'nl_NL' : 'en_GB'} />
+<meta property="og:locale:alternate" content={locale === 'nl' ? 'en_GB' : 'nl_NL'} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={t.home.title} />
+<meta name="twitter:card" content="summary_large_image" />

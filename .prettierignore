@@ -1,0 +1,9 @@
+dist/
+.astro/
+node_modules/
+docs/
+stitch_cofun_website_enhancement/
+.github/
+.copilot/
+package-lock.json
+*.md

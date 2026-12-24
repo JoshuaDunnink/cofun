@@ -1,0 +1,108 @@
+---
+import Icon from './Icon.astro';
+import { getContent, pagePath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Hide on the contact page, where the link would point to itself. */
+  showContact?: boolean;
+}
+const { locale, showContact = true } = Astro.props;
+const t = getContent(locale);
+---
+
+<section class="section section--tint" aria-labelledby="faq-title">
+  <div class="container faq">
+    <div class="faq__head">
+      <h2 id="faq-title">{t.faq.title}</h2>
+      {showContact && (
+        <p>
+          {t.faq.contact} <a href={pagePath(locale, 'contact')}>{t.common.ctaContact}</a>
+        </p>
+      )}
+    </div>
+    <div>
+      {t.faq.items.map((item, index) => (
+        <details open={index === 0}>
+          <summary>
+            <h3>{item.q}</h3>
+            <Icon name="plus" />
+          </summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .faq__head {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  details {
+    margin-bottom: 0.75rem;
+    border-radius: var(--radius-block);
+    background: var(--surface);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary h3 {
+    font-size: var(--text-lg);
+  }
+  summary :global(.icon) {
+    flex: none;
+    font-size: 1.375rem;
+    color: var(--brand);
+    transition: transform 240ms var(--ease-out);
+  }
+  details[open] summary :global(.icon) {
+    transform: rotate(45deg);
+  }
+  details p {
+    padding: 0 1.5rem 1.5rem;
+    color: var(--ink-soft);
+  }
+  /* Animates to natural height where supported; opens instantly elsewhere. */
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 280ms var(--ease-out),
+        content-visibility 280ms allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+    }
+  }
+  @media (min-width: 56rem) {
+    .faq {
+      grid-template-columns: 1fr 1.6fr;
+      gap: 5rem;
+    }
+    .faq__head {
+      position: sticky;
+      top: 8rem;
+      align-self: start;
+    }
+  }
+</style>

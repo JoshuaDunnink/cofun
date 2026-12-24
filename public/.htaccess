@@ -1,26 +1,42 @@
-# Cache control for CoFun website
+# CoFun: Apache-configuratie voor Strato
 
-# HTML pages: always revalidate so new deployments are seen immediately
-<FilesMatch "\.(html|htm)$">
-  Header set Cache-Control "no-cache, must-revalidate"
-</FilesMatch>
+ErrorDocument 404 /404.html
 
-# Hashed assets (Astro fingerprints these — safe to cache forever)
-<FilesMatch "\.(css|js)$">
-  Header set Cache-Control "public, max-age=31536000, immutable"
-</FilesMatch>
+AddType image/avif .avif
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType video/mp4 .mp4
 
-# Images: cache for 7 days
-<FilesMatch "\.(png|jpg|jpeg|gif|svg|webp|ico)$">
-  Header set Cache-Control "public, max-age=604800"
-</FilesMatch>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
 
-# Fonts: cache for 1 year
-<FilesMatch "\.(woff|woff2|ttf|eot)$">
-  Header set Cache-Control "public, max-age=31536000, immutable"
-</FilesMatch>
+# HTTPS afdwingen. Zet dit PAS aan als het SSL-certificaat geldig is: met een
+# verlopen certificaat maakt deze regel de site voor iedereen onbereikbaar.
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} !=on
+#   RewriteRule ^ https://cofun.nl%{REQUEST_URI} [L,R=301]
+# </IfModule>
 
-# Sitemaps: revalidate (updated on each build)
-<FilesMatch "\.(xml)$">
-  Header set Cache-Control "no-cache, must-revalidate"
-</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # HTML, sitemap en tekst: altijd opnieuw controleren, zodat updates direct zichtbaar zijn
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # Bestanden met een vaste naam: 7 dagen
+  <FilesMatch "\.(png|jpe?g|gif|svg|webp|avif|ico|mp4)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+
+  # Astro zet een hash in deze bestandsnamen: 1 jaar
+  <FilesMatch "\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

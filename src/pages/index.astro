@@ -1,17 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomePage from '../components/pages/HomePage.astro';
-import { useTranslations } from '../i18n/translations';
-
-const locale = 'nl';
-const t = useTranslations(locale);
 ---
 
-<BaseLayout
-  title={t('brand.tagline')}
-  description={t('hero.home.subtitle')}
-  locale={locale}
-  image="/images/redesign/classroom.png"
->
-  <HomePage locale={locale} />
+<BaseLayout locale="nl" page="home">
+  <HomePage locale="nl" />
 </BaseLayout>

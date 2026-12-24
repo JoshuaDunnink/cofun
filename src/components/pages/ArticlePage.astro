@@ -1,0 +1,198 @@
+---
+import PageHero from '../PageHero.astro';
+import Pyramid from '../Pyramid.astro';
+import CtaPanel from '../CtaPanel.astro';
+import { getContent, pagePath, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getContent(locale);
+const a = t.article;
+const toc = [a.compare, ...a.sections, a.limits];
+const [pyramidSection, ...otherSections] = a.sections;
+---
+
+<article>
+  <PageHero title={a.title} lead={a.lead} />
+
+  <div class="container layout">
+    <nav aria-labelledby="toc-title">
+      <h2 id="toc-title">{a.toc}</h2>
+      <ul role="list">
+        {toc.map((item) => (
+          <li>
+            <a href={`#${item.id}`}>{item.title}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="prose">
+      <section id={a.compare.id}>
+        <h2>{a.compare.title}</h2>
+        <div class="table" tabindex="0" role="region" aria-label={a.compare.caption}>
+          <table>
+            <caption class="visually-hidden">{a.compare.caption}</caption>
+            <thead>
+              <tr>
+                <td></td>
+                {a.compare.headers.slice(1).map((header) => (
+                  <th scope="col">{header}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {a.compare.rows.map(([label, ...cells]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  {cells.map((cell) => (
+                    <td>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id={pyramidSection.id}>
+        <h2>{pyramidSection.title}</h2>
+        {pyramidSection.paragraphs.map((text) => (
+          <p>{text}</p>
+        ))}
+      </section>
+    </div>
+  </div>
+
+  <div class="tint">
+    <Pyramid locale={locale} />
+  </div>
+
+  <div class="container layout layout--rest">
+    <div class="prose">
+      {[...otherSections, a.limits].map((section) => (
+        <section id={section.id}>
+          <h2>{section.title}</h2>
+          {section.paragraphs.map((text) => (
+            <p>{text}</p>
+          ))}
+        </section>
+      ))}
+      <p>
+        <a href={pagePath(locale, 'curriculum')}>{t.common.ctaCurriculum}</a>
+      </p>
+      <section class="sources">
+        <h2>{a.sourcesTitle}</h2>
+        <p>{a.sourcesNote}</p>
+        <ul>
+          {a.sources.map((source) => (
+            <li>{source}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</article>
+
+<CtaPanel locale={locale} />
+
+<style>
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: var(--section);
+  }
+  nav h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+  }
+  nav a {
+    display: block;
+    padding-block: 0.4rem;
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  .prose {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+    min-width: 0;
+  }
+  .prose section {
+    display: grid;
+    gap: 1.125rem;
+    min-width: 0;
+  }
+  .prose h2 {
+    font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+  }
+  .table {
+    overflow-x: auto;
+    border-radius: var(--radius-panel);
+    background: var(--surface-tint);
+  }
+  table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    text-align: left;
+    line-height: 1.45;
+  }
+  th,
+  table td {
+    padding: 1rem 1.25rem;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--teal-800);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  thead td {
+    background: var(--teal-800);
+  }
+  tbody tr:nth-child(even) {
+    background: rgb(255 255 255 / 0.7);
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tint {
+    background: var(--surface-tint);
+  }
+  .tint :global(.pyramid__panel) {
+    background: var(--surface);
+  }
+  .sources {
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+  }
+  .sources h2 {
+    font-size: var(--text-xl);
+    color: var(--ink);
+  }
+  .sources ul {
+    padding-left: 1.25rem;
+  }
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: 15rem minmax(0, 46rem);
+      gap: 5rem;
+    }
+    .layout--rest .prose {
+      grid-column: 2;
+    }
+    nav {
+      position: sticky;
+      top: 7rem;
+      align-self: start;
+    }
+  }
+</style>

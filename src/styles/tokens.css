@@ -1,0 +1,56 @@
+/* CoFun design tokens. Brand colours come from docs/brand/colorscheme.md;
+   the teal ramp extends brand teal #1FA4A2 (hue 179). */
+:root {
+  color-scheme: light;
+
+  --teal-50: #effafa;
+  --teal-100: #dcf4f4;
+  --teal-200: #bbe7e6;
+  --teal-300: #80d0cf;
+  --teal-500: #1fa4a2;
+  --teal-700: #116968;
+  --teal-800: #0e4e4d;
+  --teal-900: #0c3130;
+  --yellow: #f4c542;
+  --yellow-soft: #fdf1c9;
+  --green: #7bc47f;
+  --green-soft: #def2df;
+  --blue: #7ec8e3;
+  --coral: #ee8f8f;
+  --coral-soft: #fce3e3;
+
+  --surface: #fdfefe;
+  --surface-tint: var(--teal-50);
+  --ink: var(--teal-900);
+  --ink-soft: #40605f; /* 6.8:1 on white */
+  --brand: var(--teal-700); /* 6.5:1 on white */
+  --line: #cfe3e2;
+
+  --font-display: var(--font-outfit);
+  --font-body: var(--font-nunito);
+
+  --text-sm: 0.9375rem;
+  --text-base: clamp(1.0625rem, 1.03rem + 0.16vw, 1.125rem);
+  --text-lg: clamp(1.1875rem, 1.12rem + 0.34vw, 1.375rem);
+  --text-xl: clamp(1.3125rem, 1.22rem + 0.45vw, 1.5625rem);
+  --text-2xl: clamp(1.875rem, 1.5rem + 1.7vw, 2.875rem);
+  --text-3xl: clamp(2.375rem, 1.65rem + 3.3vw, 4.125rem);
+
+  --container: 76rem;
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  --section: clamp(4rem, 2.6rem + 6vw, 7.5rem);
+
+  /* Shape rule: controls are pills, blocks 1rem, media and panels 1.75rem. */
+  --radius-block: 1rem;
+  --radius-panel: 1.75rem;
+  --radius-pill: 999px;
+
+  --shadow-block: 0 1px 2px rgb(12 49 48 / 0.08), 0 8px 18px -8px rgb(12 49 48 / 0.22);
+  --shadow-panel: 0 2px 6px rgb(12 49 48 / 0.05), 0 28px 56px -28px rgb(12 49 48 / 0.28);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-settle: linear(0, 0.42 18%, 0.86 36%, 1.035 52%, 1.02 66%, 0.995 82%, 1);
+
+  --z-header: 100;
+  --z-skip: 200;
+}

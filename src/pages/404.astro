@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Button from '../components/Button.astro';
+import { getContent, pagePath } from '../i18n';
+
+const t = getContent('nl');
+const en = getContent('en');
+---
+
+<BaseLayout locale="nl">
+  <PageHero title={t.notFound.title} lead={t.notFound.text}>
+    <Button href={pagePath('nl', 'home')} text={t.notFound.action} />
+    <Button href={pagePath('en', 'home')} text={en.notFound.action} variant="quiet" />
+  </PageHero>
+</BaseLayout>

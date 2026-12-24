@@ -1,17 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContactPage from '../../components/pages/ContactPage.astro';
-import { useTranslations } from '../../i18n/translations';
-
-const locale = 'en';
-const t = useTranslations(locale);
 ---
 
-<BaseLayout
-  title={t('nav.contact')}
-  description={t('contact.hero.subtitle')}
-  locale={locale}
-  image="/images/redesign/workspace.png"
->
-  <ContactPage locale={locale} />
+<BaseLayout locale="en" page="contact">
+  <ContactPage locale="en" />
 </BaseLayout>

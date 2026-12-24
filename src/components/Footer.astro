@@ -1,94 +1,101 @@
 ---
-import { useTranslations, getNavItems, getLocalePath, withBase } from '../i18n/translations';
-import type { Locale } from '../i18n/translations';
+import { Image } from 'astro:assets';
+import logo from '../assets/images/logo.png';
+import { getContent, navOrder, pagePath, type Locale } from '../i18n';
+import { site } from '../lib/site';
 
 interface Props {
-  locale?: Locale;
+  locale: Locale;
 }
-
-const { locale = 'nl' } = Astro.props;
-const t = useTranslations(locale);
-const basePath = Astro.site?.pathname ?? '/';
-const navItems = getNavItems(locale, basePath);
-const email = t('footer.email');
+const { locale } = Astro.props;
+const t = getContent(locale);
+const year = new Date().getFullYear();
 ---
 
-<footer class="w-full bg-surface-container-highest pt-section-gap">
-  <div
-    class="mx-auto mb-16 grid max-w-container-max grid-cols-1 gap-gutter px-margin-mobile md:grid-cols-4 md:px-margin-desktop"
-  >
-    <div class="space-y-4">
-      <a href={getLocalePath(locale, '/', basePath)} aria-label="CoFun home">
-        <img
-          src={withBase('/images/logo-cofun-primary.png', basePath)}
-          alt="CoFun"
-          width="140"
-          height="40"
-          class="h-9 w-auto object-contain"
-        />
-      </a>
-      <p class="max-w-xs font-body-md text-on-surface-variant">{t('footer.tagline')}</p>
-      <a
-        href={`mailto:${email}`}
-        class="inline-flex items-center gap-2 text-primary transition-colors hover:text-secondary"
-      >
-        <span class="material-symbols-outlined" aria-hidden="true">alternate_email</span>
-        <span class="font-label-sm">{email}</span>
-      </a>
-    </div>
-
-    <div class="space-y-4">
-      <h2 class="font-heading text-base font-bold text-on-surface">{t('footer.nav')}</h2>
-      <ul class="space-y-2">
-        {
-          navItems.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="text-on-surface-variant transition-colors hover:text-secondary"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-
-    <div class="space-y-4">
-      <h2 class="font-heading text-base font-bold text-on-surface">{t('footer.contact')}</h2>
-      <p>
-        <a
-          href={`mailto:${email}`}
-          class="text-on-surface-variant transition-colors hover:text-secondary"
-        >
-          {email}
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href={pagePath(locale, 'home')} aria-label={t.common.homeLabel}>
+          <Image src={logo} alt="" width={396} height={100} format="webp" />
         </a>
-      </p>
-      <div
-        class="flex items-start gap-3 rounded-xl border border-outline-variant/30 bg-white/50 p-4"
-      >
-        <span class="material-symbols-outlined text-secondary" aria-hidden="true">construction</span>
-        <p class="text-xs text-on-surface-variant">{t('footer.construction')}</p>
+        <p class="soft">{t.footer.text}</p>
+      </div>
+      <nav aria-label={t.common.footerNav} class="footer__nav">
+        <div>
+          <h2>{t.footer.pages}</h2>
+          <ul role="list">
+            {navOrder.map((key) => (
+              <li>
+                <a href={pagePath(locale, key)}>{t.nav[key]}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2>{t.footer.learn}</h2>
+          <ul role="list">
+            <li>
+              <a href={pagePath(locale, 'article')}>{t.nav.article}</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+      <div>
+        <h2>{t.footer.contact}</h2>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
       </div>
     </div>
-
-    <div class="space-y-4">
-      <h2 class="font-heading text-base font-bold text-on-surface">{t('footer.legal')}</h2>
-      <ul class="space-y-2">
-        <li>
-          <span class="text-on-surface-variant/70">{t('footer.privacy')}</span>
-        </li>
-        <li>
-          <span class="text-on-surface-variant/70">{t('footer.terms')}</span>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <div
-    class="mx-auto max-w-container-max border-t border-outline-variant/20 px-margin-mobile py-6 text-center md:px-margin-desktop"
-  >
-    <p class="font-label-sm text-on-surface-variant">{t('footer.copyright')}</p>
+    <p class="footer__legal soft">
+      © {year} {site.name}. {t.footer.rights}
+    </p>
   </div>
 </footer>
+
+<style>
+  .footer {
+    padding-block: clamp(3rem, 2rem + 3vw, 5rem) 2rem;
+    background: var(--surface-tint);
+  }
+  .footer__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .footer__brand {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    max-width: 24rem;
+  }
+  .footer__brand img {
+    width: 8.5rem;
+  }
+  .footer__nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 2rem;
+  }
+  h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+  }
+  .footer a {
+    display: inline-block;
+    padding-block: 0.3rem;
+    text-decoration: none;
+  }
+  .footer a:hover {
+    text-decoration: underline;
+  }
+  .footer__legal {
+    margin-top: 3rem;
+    font-size: var(--text-sm);
+  }
+  @media (min-width: 56rem) {
+    .footer__grid {
+      grid-template-columns: 1.3fr 1.6fr auto;
+      gap: 4rem;
+    }
+  }
+</style>

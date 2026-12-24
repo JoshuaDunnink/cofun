@@ -1,0 +1,92 @@
+---
+/** Shared page opening: message left, one real picture right. */
+import { Picture } from 'astro:assets';
+
+interface Props {
+  title: string;
+  lead: string;
+  image?: ImageMetadata;
+  alt?: string;
+  position?: string;
+}
+const { title, lead, image, alt = '', position = 'center' } = Astro.props;
+---
+
+<section class:list={['hero', { 'hero--text': !image }]}>
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <h1>{title}</h1>
+      <p class="lead">{lead}</p>
+      <div class="hero__actions">
+        <slot />
+      </div>
+    </div>
+    {image && (
+      <div class="hero__media" style={`--position: ${position}`}>
+        <Picture
+          src={image}
+          alt={alt}
+          widths={[400, 640, 812]}
+          sizes="(min-width: 60rem) 36rem, 92vw"
+          formats={['avif']}
+          fallbackFormat="webp"
+          loading="eager"
+          fetchpriority="high"
+          class="media"
+        />
+        <slot name="art" />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .hero {
+    background: var(--surface-tint);
+  }
+  .hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+  .hero__text {
+    display: grid;
+    gap: 1.5rem;
+    align-content: center;
+  }
+  .hero__text .lead {
+    max-width: 44ch;
+  }
+  .hero--text .hero__text {
+    max-width: 54rem;
+  }
+  .hero--text .lead {
+    max-width: 56ch;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    margin-top: 0.5rem;
+  }
+  .hero__actions:empty {
+    display: none;
+  }
+  .hero__media {
+    position: relative;
+  }
+  .hero__media :global(.media) {
+    aspect-ratio: 4 / 3;
+    object-position: var(--position);
+  }
+  @media (min-width: 60rem) {
+    .hero:not(.hero--text) .hero__grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+    .hero__media :global(.media) {
+      aspect-ratio: 1.08;
+      max-height: 33rem;
+    }
+  }
+</style>

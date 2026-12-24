@@ -1,6 +1,6 @@
 # CoFun Spelend beter leren
 
-Statische website voor CoFun, een organisatie die scholen helpt om slecht presterende hoogbegaafde leerlingen weer "aan" te krijgen. Gebouwd met [Astro](https://astro.build).
+Statische website voor CoFun, een organisatie die scholen helpt om slecht presterende hoogbegaafde leerlingen weer "aan" te krijgen. Gebouwd met [Astro 7](https://astro.build) en gewone CSS.
 
 ---
 
@@ -197,10 +197,38 @@ De gebruikersnaam en het wachtwoord worden voor Windows-deploys opgeslagen in ee
 
 ## Tweetaligheid (NL / EN)
 
-- Hoofdtaal: **Nederlands** (root `/`)
-- Engelse pagina's: `/en/`
-- Taal-toggle in de header
-- Vertalingen in `src/i18n/translations.ts`
+- Hoofdtaal: **Nederlands** (root `/`), Engels onder `/en/`
+- Alle teksten staan in `src/i18n/nl.ts` en `src/i18n/en.ts`. TypeScript geeft een fout als een Engelse tekst ontbreekt.
+
+---
+
+## Kwaliteitscontrole
+
+| Commando        | Controleert                                                                  |
+| --------------- | ---------------------------------------------------------------------------- |
+| `npm run check` | Types in alle Astro- en TypeScript-bestanden                                 |
+| `npm test`      | De build in `dist/`: links, metadata, hreflang, sitemap, structured data, alt |
+| `npm run lint`  | Opmaak                                                                       |
+
+Draai eerst `npm run build`; de tests lezen `dist/`. GitHub Actions voert `check` en `test` uit vóór elke deploy.
+
+---
+
+## Uitlegvideo
+
+De bron staat in `media/cofun-aanpak/` (HyperFrames, HTML naar MP4). Opnieuw renderen, vanuit die map:
+
+```bash
+npx hyperframes render --quality delivery -o out.mp4
+```
+
+Plaats het resultaat als `public/video/cofun-aanpak.mp4`.
+
+---
+
+## HTTPS
+
+De regel die HTTPS afdwingt staat klaar in `public/.htaccess`, maar is uitgeschakeld. Zet hem pas aan als het SSL-certificaat geldig is.
 
 ---
 
